@@ -19,7 +19,8 @@ import type {
   SolverResultV2,
   VersionRecord,
 } from '../../types/promo';
-import { describeActivity, formatCurrency, formatYuan } from '../../engine/promoEngine';
+import { describeActivity, formatCurrency } from '../../engine/promoEngine';
+import { evaluationLabel } from '../../services/evaluationDisplay';
 import { ProvenanceBadge } from '../ProvenanceBadge';
 
 interface DecisionReportProps {
@@ -74,7 +75,7 @@ export const DecisionReport: React.FC<DecisionReportProps> = ({
     provenance === 'CPU_REALTIME'
       ? `耗时 ${solved.solve_time_ms.toFixed(1)} ms · 整数分零误差`
       : activeVersion
-        ? `${activeVersion.short_name} · 离线真值复验`
+        ? activeVersion.short_name
         : undefined;
 
   return (
@@ -91,7 +92,7 @@ export const DecisionReport: React.FC<DecisionReportProps> = ({
         {/* Big Numbers Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
           <div className="sm:col-span-5">
-            <div className="text-xs font-medium text-slate-500 mb-1">全局最优总实付</div>
+            <div className="text-xs font-medium text-slate-500 mb-1">最省方案实付</div>
             <div className="flex items-baseline gap-2.5">
               <span className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 tabular-nums">
                 {formatCurrency(solved.optimal_total_cents)}
@@ -182,15 +183,12 @@ export const DecisionReport: React.FC<DecisionReportProps> = ({
               />
               <span>
                 <strong>{activeVersion.short_name}</strong> 历史回放实测：
-                {modelRecord.strict_opt ? (
-                  <strong className="text-emerald-700 ml-1">精确命中全局最优（误差 ¥0.00）</strong>
-                ) : (
-                  <strong className="text-amber-800 ml-1">
-                    {modelRecord.legal_ok && modelRecord.delta_cents != null
-                      ? `合法但次优（多付 ¥${formatYuan(modelRecord.delta_cents)}）`
-                      : `提交失败 (${modelRecord.error_code || 'INVALID'})`}
-                  </strong>
-                )}
+                <strong className={modelRecord.strict_opt ? 'text-emerald-700 ml-1' : 'text-amber-800 ml-1'}>
+                  {evaluationLabel(modelRecord)}
+                  {modelRecord.delta_cents != null && modelRecord.delta_cents > 0
+                    ? `（多付 ${formatCurrency(modelRecord.delta_cents)}）`
+                    : ''}
+                </strong>
               </span>
               {modelRecord.v25_repair?.accepted && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">

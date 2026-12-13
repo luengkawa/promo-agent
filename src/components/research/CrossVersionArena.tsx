@@ -15,8 +15,9 @@ import type {
   RegisteredVersion,
   VersionPack,
 } from '../../types/promo';
-import { formatCurrency, formatYuan } from '../../engine/promoEngine';
+import { formatCurrency } from '../../engine/promoEngine';
 import { loadProblemTrace } from '../../services/dataPackService';
+import { evaluationLabel, submittedQuoteCents } from '../../services/evaluationDisplay';
 
 interface CrossVersionArenaProps {
   problems: BenchmarkProblem[];
@@ -48,7 +49,10 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
   >('v25_rescued');
   const [searchText, setSearchText] = useState('');
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [tracesByVer, setTracesByVer] = useState<Record<string, ProblemTrace | null>>({});
+  const [traces, setTraces] = useState<{
+    problemId: string;
+    byVersion: Record<string, ProblemTrace | null>;
+  } | null>(null);
   const [expandedTraceVer, setExpandedTraceVer] = useState<Record<string, boolean>>({});
 
   const rescuedSet = useMemo(() => new Set(rescuedIds), [rescuedIds]);
@@ -101,7 +105,7 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
       if (cancelled) return;
       const map: Record<string, ProblemTrace | null> = {};
       for (const [vid, tr] of pairs) map[vid] = tr;
-      setTracesByVer(map);
+      setTraces({ problemId: activeProblem.problem_id, byVersion: map });
     });
     return () => {
       cancelled = true;
@@ -338,7 +342,8 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
             {selectedIds.map((vid) => {
               const ver = versionMap.get(vid);
               const rec = versionPacks[vid]?.records[activeProblem.problem_id];
-              const trace = tracesByVer[vid];
+              const trace = traces?.problemId === activeProblem.problem_id ? traces.byVersion[vid] : null;
+              const quoteCents = submittedQuoteCents(trace);
               const traceOpen = Boolean(expandedTraceVer[vid]);
 
               return (
@@ -360,12 +365,12 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
                       </div>
                       {rec ? (
                         rec.strict_opt ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold shrink-0">
-                            <CheckCircle2 className="w-3 h-3" /> 精确最优
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">
+                            <CheckCircle2 className="w-3 h-3 shrink-0" /> {evaluationLabel(rec)}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold shrink-0">
-                            <XCircle className="w-3 h-3" /> {rec.legal_ok ? '次优' : '非法'}
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-semibold">
+                            <XCircle className="w-3 h-3 shrink-0" /> {evaluationLabel(rec)}
                           </span>
                         )
                       ) : (
@@ -378,11 +383,33 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
                         {/* Cost & Delta */}
                         <div className="p-2.5 rounded-xl bg-[#FAFAF8] border border-slate-200/70 space-y-1 text-xs tabular-nums">
                           <div className="flex items-center justify-between">
-                            <span className="text-slate-500">提交实付</span>
+                            <span className="text-slate-600">模型自算金额</span>
+                            <span className="font-mono text-slate-900">
+                              {rec.py_self_cents != null ? formatCurrency(rec.py_self_cents) : '—'}
+                            </span>
+                          </div>
+                          {quoteCents != null && (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-slate-600">{rec.v25_repair?.accepted ? '修复前提交报价' : '模型提交报价'}</span>
+                              <span className="font-mono text-slate-900">{formatCurrency(quoteCents)}</span>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-600">方案核算实付</span>
                             <span className="font-mono font-bold text-slate-950">
                               {rec.engine_total_cents != null ? formatCurrency(rec.engine_total_cents) : '—'}
                             </span>
                           </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-600">该题最低实付</span>
+                            <span className="font-mono text-slate-900">{formatCurrency(activeProblem.ground_truth.optimal_total_cents)}</span>
+                          </div>
+                          {!rec.strict_opt && rec.legal_ok && rec.delta_cents === 0 && quoteCents != null &&
+                            rec.engine_total_cents != null && quoteCents !== rec.engine_total_cents && (
+                              <p className="text-amber-900 pt-1">
+                                方案达到最低实付，提交报价与核算相差 {formatCurrency(Math.abs(quoteCents - rec.engine_total_cents))}。
+                              </p>
+                            )}
                           <div className="flex items-center justify-between">
                             <span className="text-slate-500">相对最优价差</span>
                             <span
@@ -397,8 +424,8 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
                               {rec.delta_cents === 0
                                 ? '¥0.00'
                                 : rec.delta_cents != null
-                                  ? `+¥${formatYuan(rec.delta_cents)}`
-                                  : rec.error_code || 'INVALID'}
+                                  ? `${rec.delta_cents > 0 ? '+' : ''}${formatCurrency(rec.delta_cents)}`
+                                  : '—'}
                             </span>
                           </div>
                         </div>
@@ -410,7 +437,7 @@ export const CrossVersionArena: React.FC<CrossVersionArenaProps> = ({
                               rec.mc_strict ? 'bg-blue-50 text-blue-800' : 'bg-slate-100 text-slate-500'
                             }`}
                           >
-                            mc_strict: {rec.mc_strict ? '✓' : '✗'}
+                            自算一致：{rec.mc_strict ? '通过' : '未通过'}
                           </span>
                           <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                             采样 {rec.attempts_used} 次

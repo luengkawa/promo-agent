@@ -53,10 +53,12 @@ export const Header: React.FC<HeaderProps> = ({
                 智能购物决策系统
               </span>
             </div>
-            <p className="hidden lg:block text-[11px] text-slate-500 truncate tabular-nums">
-              纯文本基线 {activeTextVersion ? `${(activeTextVersion.summary.strict_opt * 100).toFixed(1)}%` : '94.0%'} · 多模态 v2.5{' '}
-              {activeMmVersion ? `${(activeMmVersion.summary.strict_opt * 100).toFixed(2)}%` : '96.83%'}
-            </p>
+            {mode === 'research' && (
+              <p className="hidden lg:block text-[11px] text-slate-500 truncate tabular-nums">
+                纯文本 {activeTextVersion ? `${(activeTextVersion.summary.strict_opt * 100).toFixed(1)}%` : '94.0%'} · 多模态{' '}
+                {activeMmVersion ? `${(activeMmVersion.summary.strict_opt * 100).toFixed(2)}%` : '96.83%'}
+              </p>
+            )}
           </div>
         </div>
 

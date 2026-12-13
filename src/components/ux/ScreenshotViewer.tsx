@@ -84,7 +84,7 @@ export const ScreenshotViewer: React.FC<ScreenshotViewerProps> = ({
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <ScanSearch className="w-4 h-4 text-[#E54D2E]" />
-          <h3 className="text-sm font-semibold text-slate-900">购物车与优惠券截图感知</h3>
+          <h3 className="text-sm font-semibold text-slate-900">购物车与优惠券截图</h3>
           <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 text-slate-600">
             {oodOps ? 'theme_c OOD' : problem.theme}
           </span>

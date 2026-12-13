@@ -122,8 +122,8 @@ export const CartEditor: React.FC<CartEditorProps> = ({ problem, isEdited, onCha
       <div className="px-4 py-3.5 border-b border-slate-900/[0.06] flex items-center justify-between gap-2 flex-wrap bg-white">
         <div className="flex items-center gap-2">
           <Edit3 className="w-4 h-4 text-emerald-600" />
-          <h3 className="text-sm font-semibold text-slate-900">结构化识别与参数编辑</h3>
-          <span className="text-[11px] text-slate-500 hidden sm:inline">任意改动即触发 CPU 毫秒级重算</span>
+          <h3 className="text-sm font-semibold text-slate-900">编辑购物车</h3>
+          <span className="text-[11px] text-slate-500 hidden sm:inline">修改后自动重算</span>
         </div>
         {isEdited && (
           <button
@@ -307,7 +307,7 @@ export const CartEditor: React.FC<CartEditorProps> = ({ problem, isEdited, onCha
               disabled={problem.items.length >= 16}
               className="w-full py-2 rounded-xl border border-dashed border-slate-300 text-xs font-medium text-slate-600 hover:border-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors disabled:opacity-40 cursor-pointer"
             >
-              + 添加商品行（支持最多 16 行毫秒级精确求解）
+              + 添加商品（最多 16 种）
             </button>
           </>
         )}

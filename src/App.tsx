@@ -173,7 +173,10 @@ export function App() {
             versionPacks={versionPacks}
             ensureVersionLoaded={ensureVersionLoaded}
             liveConfig={liveConfig}
-            onOpenLiveConfig={() => setLiveOpen(true)}
+            onOpenResearch={() => {
+              setMode('research');
+              window.scrollTo({ top: 0 });
+            }}
             externalJumpProblemId={jumpProblemId}
             onConsumeExternalJump={() => setJumpProblemId(null)}
           />

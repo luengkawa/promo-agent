@@ -36,7 +36,7 @@ interface ExperienceModeProps {
   versionPacks: Record<string, VersionPack>;
   ensureVersionLoaded: (versionId: string) => Promise<void>;
   liveConfig: LiveInferenceConfig;
-  onOpenLiveConfig: () => void;
+  onOpenResearch: () => void;
   externalJumpProblemId?: string | null;
   onConsumeExternalJump?: () => void;
 }
@@ -79,7 +79,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
   versionPacks,
   ensureVersionLoaded,
   liveConfig,
-  onOpenLiveConfig,
+  onOpenResearch,
   externalJumpProblemId,
   onConsumeExternalJump,
 }) => {
@@ -91,6 +91,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
   const [oodOverride, setOodOverride] = useState<{ imageUrl: string; ops: string[] } | null>(null);
   const [editedProblem, setEditedProblem] = useState<ProblemV2 | null>(null);
   const [browseOpen, setBrowseOpen] = useState(false);
+  const [showMoreCases, setShowMoreCases] = useState(false);
   const [browseQuery, setBrowseQuery] = useState('');
   const [browseSplit, setBrowseSplit] = useState('ALL');
   const [trace, setTrace] = useState<ProblemTrace | null>(null);
@@ -168,6 +169,13 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
     if (inputMode === 'custom') return [];
     return featuredCases.filter((c) => c.modality === inputMode);
   }, [featuredCases, inputMode]);
+  const featuredPreview = visibleFeatured.slice(0, 3);
+  const selectedExtraCase = visibleFeatured.slice(3).find((fc) => fc.id === selectedFeaturedId);
+  const displayedCases = showMoreCases
+    ? visibleFeatured
+    : selectedExtraCase
+      ? [...featuredPreview.slice(0, 2), selectedExtraCase]
+      : featuredPreview;
 
   const handleSelectFeatured = (fc: FeaturedCase) => {
     setSelectedFeaturedId(fc.id);
@@ -183,6 +191,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
 
   const handleSwitchInputMode = (m: 'screenshot' | 'text' | 'custom') => {
     setInputMode(m);
+    setShowMoreCases(false);
     setEditedProblem(null);
     setOodOverride(null);
     setLiveStatusMsg(null);
@@ -226,11 +235,26 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+      <section className="rounded-2xl border border-slate-200 bg-white px-5 py-5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">购物车怎么结算最省钱？</h1>
+          <p className="max-w-xl text-sm leading-relaxed text-slate-600">
+            选一个截图或文字案例，看看商品怎么分单、优惠券怎么用。也可以改数量或价格，试算新的实付金额。
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenResearch}
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+        >
+          查看模型与实验 →
+        </button>
+      </section>
       {/* Top Scenario & Modality Selector Strip */}
       <section className="card-elevated rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Modality Pills */}
-          <div className="inline-flex items-center p-1 rounded-xl bg-slate-900/[0.045] border border-slate-900/[0.06] self-start">
+          <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-slate-900/[0.045] border border-slate-900/[0.06] self-start">
             <button
               type="button"
               onClick={() => handleSwitchInputMode('screenshot')}
@@ -239,7 +263,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5 text-[#E54D2E]" />
-              <span>购物车截图案例</span>
+              <span>截图案例</span>
             </button>
             <button
               type="button"
@@ -249,7 +273,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5 text-blue-600" />
-              <span>自然语言案例</span>
+              <span>文字案例</span>
             </button>
             <button
               type="button"
@@ -259,7 +283,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
               }`}
             >
               <Plus className="w-3.5 h-3.5 text-emerald-600" />
-              <span>自由自定义购物车</span>
+              <span>自定义购物车</span>
             </button>
           </div>
 
@@ -271,17 +295,17 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <Search className="w-3.5 h-3.5 text-slate-400" />
-              <span>检索全部 284 真实案例</span>
+              <span>浏览 284 道评测案例</span>
             </button>
 
-            <button
+            {liveConfig.enabled && liveConfig.endpointUrl && <button
               type="button"
-              onClick={liveConfig.enabled && liveConfig.endpointUrl ? handleTryLiveInference : onOpenLiveConfig}
+              onClick={handleTryLiveInference}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50/90 border border-amber-200/90 text-amber-900 hover:bg-amber-100/80 transition-colors cursor-pointer"
             >
               <Radio className="w-3.5 h-3.5 text-amber-600" />
-              <span>{liveConfig.enabled && liveConfig.endpointUrl ? '发起实时模型推理' : '模型实时推理（预留接口）'}</span>
-            </button>
+              <span>发起实时模型推理</span>
+            </button>}
           </div>
         </div>
 
@@ -300,13 +324,14 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
 
         {/* Curated Featured Case Cards */}
         {visibleFeatured.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {visibleFeatured.map((fc) => {
+          <div id="featured-cases" className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            {displayedCases.map((fc) => {
               const active = fc.id === selectedFeaturedId && !editedProblem;
               return (
                 <button
                   key={fc.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => handleSelectFeatured(fc)}
                   className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
                     active
@@ -322,12 +347,9 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
                     >
                       {fc.badge}
                     </span>
-                    <span className={`text-[10px] font-mono ${active ? 'text-slate-400' : 'text-slate-400'}`}>
-                      {fc.problem_id.replace('V2_EVAL200_', '')}
-                    </span>
                   </div>
-                  <div className="text-xs font-semibold line-clamp-1">{fc.title}</div>
-                  <p className={`text-[11px] mt-0.5 line-clamp-2 leading-snug ${active ? 'text-slate-300' : 'text-slate-500'}`}>
+                  <div className="text-sm font-semibold">{fc.title}</div>
+                  <p className={`text-xs mt-1 leading-relaxed ${active ? 'text-slate-300' : 'text-slate-600'}`}>
                     {fc.subtitle}
                   </p>
                 </button>
@@ -335,12 +357,28 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
             })}
           </div>
         )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {visibleFeatured.length > 3 && (
+            <button
+              type="button"
+              aria-expanded={showMoreCases}
+              aria-controls="featured-cases"
+              onClick={() => setShowMoreCases((shown) => !shown)}
+              className="text-xs font-semibold text-slate-600 hover:text-slate-950 underline underline-offset-4 cursor-pointer"
+            >
+              {showMoreCases ? '收起更多案例' : '查看更多案例'}
+            </button>
+          )}
+          <a href="#checkout-results" className="text-xs font-semibold text-[#B9381E] hover:underline lg:hidden">
+            查看拆单结果 ↓
+          </a>
+        </div>
 
         {inputMode === 'custom' && (
           <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center gap-2.5 text-xs text-emerald-950">
             <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              已载入<strong>「自由自定义购物车」</strong>沙盒模板（含 6 件商品、补贴价、可选凑单品、买3免1未见规则、互斥券与支付立减）。请在左侧自由增删商品、调整单价数量或优惠条件，右侧即时由 CPU 精确求解。
+              修改商品、数量或优惠条件，系统会立即重算拆单方案和实付金额。
             </span>
           </div>
         )}
@@ -365,7 +403,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-blue-600" />
-                  <h3 className="text-sm font-semibold text-slate-900">自然语言购物场景输入</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">文字案例原文</h3>
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 text-[11px] font-mono">
                   {currentBenchmark.problem_id} · {currentBenchmark.split}
@@ -386,7 +424,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
         </div>
 
         {/* Right Column: Decision Report + CouDan + Verification & Self-Correction Trace */}
-        <div className="lg:col-span-7 space-y-5">
+        <div id="checkout-results" className="lg:col-span-7 space-y-5 scroll-mt-20">
           {solveError ? (
             <div className="card-elevated rounded-2xl p-6 text-sm text-red-700 bg-red-50/60 border-red-200">
               <strong>计价求解提示：</strong> {solveError}
