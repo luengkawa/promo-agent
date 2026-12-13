@@ -1,11 +1,11 @@
 import React from 'react';
-import { FlaskConical, Layers, Plug, ShoppingBag } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import type { RegisteredVersion } from '../types/promo';
 import type { LiveInferenceConfig } from '../services/liveInferenceAdapter';
 
 interface HeaderProps {
-  mode: 'ux' | 'research';
-  onModeChange: (m: 'ux' | 'research') => void;
+  mode: 'home' | 'ux' | 'research';
+  onModeChange: (m: 'home' | 'ux' | 'research') => void;
   activeTextVersion?: RegisteredVersion;
   activeMmVersion?: RegisteredVersion;
   liveConfig: LiveInferenceConfig;
@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-[#F8F8F6]/88 backdrop-blur-md border-b border-slate-900/[0.07]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 py-2 sm:py-3">
         {/* Brand */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#111827] flex items-center justify-center shrink-0 shadow-sm">
@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
                 Promo-Agent
               </span>
               <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-900/[0.06] text-slate-600 whitespace-nowrap">
-                智能购物决策系统
+                AI 购物省钱助手
               </span>
             </div>
             {mode === 'research' && (
@@ -62,67 +62,31 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Center Segmented Mode Switcher */}
-        <nav
-          aria-label="主模式切换"
-          className="inline-flex items-center p-1 rounded-xl bg-slate-900/[0.05] border border-slate-900/[0.06] shrink-0"
-        >
-          <button
-            type="button"
-            onClick={() => onModeChange('ux')}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-              mode === 'ux'
-                ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/[0.06]'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${mode === 'ux' ? 'text-[#E54D2E]' : 'text-slate-400'}`} />
-            <span className="sm:hidden">体验</span>
-            <span className="hidden sm:inline">用户体验模式</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onModeChange('research')}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-              mode === 'research'
-                ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/[0.06]'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <FlaskConical className={`w-3.5 h-3.5 shrink-0 ${mode === 'research' ? 'text-blue-600' : 'text-slate-400'}`} />
-            <span className="sm:hidden">研究</span>
-            <span className="hidden sm:inline">算法研究模式</span>
-          </button>
+        <nav aria-label="页面导航" className="flex order-last sm:order-none w-full sm:w-auto justify-center gap-1">
+          {([['home', '项目介绍'], ['ux', '案例演示'], ['research', '模型训练与评测']] as const).map(([id, label]) => (
+            <button key={id} aria-current={mode === id ? 'page' : undefined}
+              onClick={() => onModeChange(id)}
+              className={`cursor-pointer rounded-lg px-2 sm:px-3 py-2 text-[13px] font-medium ${mode === id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+              {label}
+            </button>
+          ))}
         </nav>
-
-        {/* Right Actions: Model Registry & Reserved Live Inference */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenRegistry}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-900/[0.09] hover:bg-slate-50 transition-colors cursor-pointer"
-            title="管理纯文本/多模态模型版本数据包或导入新训练结果"
-          >
-            <Layers className="w-3.5 h-3.5 text-slate-500" />
-            <span className="hidden sm:inline">版本与数据包</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenLiveConfig}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-              liveConfig.enabled && liveConfig.endpointUrl
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                : 'bg-white text-slate-700 border-slate-900/[0.09] hover:bg-slate-50'
-            }`}
-            title="配置未来实时 GPU / vLLM Multi-LoRA 模型推理接入接口"
-          >
-            <Plug className={`w-3.5 h-3.5 ${liveConfig.enabled ? 'text-emerald-600' : 'text-amber-600'}`} />
-            <span className="hidden md:inline">
-              {liveConfig.enabled && liveConfig.endpointUrl ? '实时推理已接入' : '实时推理接口'}
-            </span>
-          </button>
-        </div>
+        <details className="relative" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }} onKeyDown={event => {
+          if (event.key === 'Escape') event.currentTarget.open = false;
+        }}>
+          <summary className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 p-2 list-none">
+            <Settings2 size={16}/>高级设置
+          </summary>
+          <div className="absolute right-0 top-full bg-white shadow-lg rounded-xl border border-slate-200 p-2 grid w-44 text-sm"
+            onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>
+            <button className="text-left p-3 hover:bg-slate-50 cursor-pointer" onClick={onOpenRegistry}>版本与数据包</button>
+            <button className="text-left p-3 hover:bg-slate-50 cursor-pointer" onClick={onOpenLiveConfig}>
+              {liveConfig.enabled ? '实时推理配置' : '实时推理接口'}
+            </button>
+          </div>
+        </details>
       </div>
     </header>
   );

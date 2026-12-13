@@ -17,7 +17,7 @@ export const CoudanPanel: React.FC<CoudanPanelProps> = ({ suggestions, onApplyVi
           <h3 className="text-sm font-semibold text-slate-900">智能凑单建议</h3>
         </div>
         <span className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full font-medium">
-          CPU 精确反事实核算
+          已计入优惠和运费
         </span>
       </div>
 

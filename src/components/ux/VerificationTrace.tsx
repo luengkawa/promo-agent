@@ -47,7 +47,7 @@ export const VerificationTrace: React.FC<VerificationTraceProps> = ({
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <h3 className="text-sm font-semibold text-slate-900">计算验证与自我纠错过程</h3>
+          <h3 className="text-sm font-semibold text-slate-900">如何核对账单和修正错误？</h3>
         </div>
         {hasSelfCorrection && (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">

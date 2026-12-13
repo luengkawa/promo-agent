@@ -91,7 +91,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
   const [oodOverride, setOodOverride] = useState<{ imageUrl: string; ops: string[] } | null>(null);
   const [editedProblem, setEditedProblem] = useState<ProblemV2 | null>(null);
   const [browseOpen, setBrowseOpen] = useState(false);
-  const [showMoreCases, setShowMoreCases] = useState(false);
+
   const [browseQuery, setBrowseQuery] = useState('');
   const [browseSplit, setBrowseSplit] = useState('ALL');
   const [trace, setTrace] = useState<ProblemTrace | null>(null);
@@ -105,7 +105,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
     if (externalJumpProblemId && problemsMap.has(externalJumpProblemId)) {
       setInputMode('screenshot');
       setSelectedProblemId(externalJumpProblemId);
-      setSelectedFeaturedId('');
+      setSelectedFeaturedId(featuredCases.find(fc => fc.problem_id === externalJumpProblemId && fc.modality === 'screenshot' && !fc.ood_ops)?.id || '');
       setOodOverride(null);
       setEditedProblem(null);
       onConsumeExternalJump?.();
@@ -169,14 +169,6 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
     if (inputMode === 'custom') return [];
     return featuredCases.filter((c) => c.modality === inputMode);
   }, [featuredCases, inputMode]);
-  const featuredPreview = visibleFeatured.slice(0, 3);
-  const selectedExtraCase = visibleFeatured.slice(3).find((fc) => fc.id === selectedFeaturedId);
-  const displayedCases = showMoreCases
-    ? visibleFeatured
-    : selectedExtraCase
-      ? [...featuredPreview.slice(0, 2), selectedExtraCase]
-      : featuredPreview;
-
   const handleSelectFeatured = (fc: FeaturedCase) => {
     setSelectedFeaturedId(fc.id);
     setSelectedProblemId(fc.problem_id);
@@ -191,7 +183,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
 
   const handleSwitchInputMode = (m: 'screenshot' | 'text' | 'custom') => {
     setInputMode(m);
-    setShowMoreCases(false);
+
     setEditedProblem(null);
     setOodOverride(null);
     setLiveStatusMsg(null);
@@ -322,57 +314,19 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
           </div>
         )}
 
-        {/* Curated Featured Case Cards */}
         {visibleFeatured.length > 0 && (
-          <div id="featured-cases" className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            {displayedCases.map((fc) => {
-              const active = fc.id === selectedFeaturedId && !editedProblem;
-              return (
-                <button
-                  key={fc.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleSelectFeatured(fc)}
-                  className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#111827] text-white border-[#111827] shadow-sm'
-                      : 'bg-[#FAFAF8] text-slate-900 border-slate-200/80 hover:border-slate-300 hover:bg-white'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1.5 mb-1">
-                    <span
-                      className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                        active ? 'bg-[#E54D2E] text-white' : 'bg-white border border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {fc.badge}
-                    </span>
-                  </div>
-                  <div className="text-sm font-semibold">{fc.title}</div>
-                  <p className={`text-xs mt-1 leading-relaxed ${active ? 'text-slate-300' : 'text-slate-600'}`}>
-                    {fc.subtitle}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+          <select aria-label="切换案例" className="w-full min-w-0 rounded-lg border border-slate-200 p-2 text-sm bg-white"
+            value={selectedFeaturedId} onChange={event => {
+              const selected = visibleFeatured.find(fc => fc.id === event.target.value);
+              if (selected) handleSelectFeatured(selected);
+            }}>
+            {!selectedFeaturedId && <option value="">{currentBenchmark.problem_id}</option>}
+            {visibleFeatured.map(fc => <option key={fc.id} value={fc.id}>{fc.badge} · {fc.title}</option>)}
+          </select>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {visibleFeatured.length > 3 && (
-            <button
-              type="button"
-              aria-expanded={showMoreCases}
-              aria-controls="featured-cases"
-              onClick={() => setShowMoreCases((shown) => !shown)}
-              className="text-xs font-semibold text-slate-600 hover:text-slate-950 underline underline-offset-4 cursor-pointer"
-            >
-              {showMoreCases ? '收起更多案例' : '查看更多案例'}
-            </button>
-          )}
-          <a href="#checkout-results" className="text-xs font-semibold text-[#B9381E] hover:underline lg:hidden">
-            查看拆单结果 ↓
-          </a>
-        </div>
+        {solved && <a href="#checkout-results" className="block lg:hidden text-sm text-orange-800 font-medium">
+          实付 ¥{solved.optimal_total_cents / 100} · {solved.optimal_num_checkouts} 单 · 查看方案 ↓
+        </a>}
 
         {inputMode === 'custom' && (
           <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center gap-2.5 text-xs text-emerald-950">
@@ -387,7 +341,7 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
       {/* Main 2-Column Interactive Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Perception (Screenshot or Text Brief) + Live Editable Cart */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-5 min-w-0 space-y-5">
           {inputMode === 'screenshot' && currentBenchmark && (
             <ScreenshotViewer
               problem={currentBenchmark}
@@ -415,16 +369,19 @@ export const ExperienceMode: React.FC<ExperienceModeProps> = ({
             </div>
           )}
 
-          <CartEditor
+          <details key={inputMode} open={inputMode === 'custom'} className="card-elevated rounded-2xl">
+            <summary className="p-4 text-sm font-medium cursor-pointer">自己试算 · 修改商品和优惠条件</summary>
+            <CartEditor
             problem={activeProblem}
             isEdited={isEdited}
             onChange={(next) => setEditedProblem(next)}
             onReset={() => setEditedProblem(null)}
-          />
+            />
+          </details>
         </div>
 
         {/* Right Column: Decision Report + CouDan + Verification & Self-Correction Trace */}
-        <div id="checkout-results" className="lg:col-span-7 space-y-5 scroll-mt-20">
+        <div id="checkout-results" className="lg:col-span-7 min-w-0 space-y-5 scroll-mt-28">
           {solveError ? (
             <div className="card-elevated rounded-2xl p-6 text-sm text-red-700 bg-red-50/60 border-red-200">
               <strong>计价求解提示：</strong> {solveError}

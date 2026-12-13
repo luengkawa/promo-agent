@@ -192,7 +192,7 @@ export const DecisionReport: React.FC<DecisionReportProps> = ({
               </span>
               {modelRecord.v25_repair?.accepted && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">
-                  <Sparkles className="w-3 h-3" /> v2.5 冻结修复救回
+                  <Sparkles className="w-3 h-3" /> 重新读取规则后修正成功
                 </span>
               )}
             </div>

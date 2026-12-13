@@ -132,7 +132,7 @@ export const ScreenshotViewer: React.FC<ScreenshotViewerProps> = ({
             }`}
           >
             {modelRecord.perc_exact
-              ? '全字段 100% 精准识别'
+              ? '本题识别字段全部匹配'
               : `加权关键字段感知 ${(modelRecord.perc_weighted * 100).toFixed(1)}%`}
           </span>
         )}

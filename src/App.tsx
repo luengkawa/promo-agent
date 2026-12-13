@@ -16,6 +16,7 @@ import {
   loadVersionPack,
 } from './services/dataPackService';
 import { loadLiveConfig, type LiveInferenceConfig } from './services/liveInferenceAdapter';
+import { Introduction } from './components/Introduction';
 import { Header } from './components/Header';
 import { ModelRegistryDrawer } from './components/ModelRegistryDrawer';
 import { LiveInferenceDrawer } from './components/LiveInferenceDrawer';
@@ -25,7 +26,10 @@ const ResearchMode = lazy(() =>
 );
 
 export function App() {
-  const [mode, setMode] = useState<'ux' | 'research'>('ux');
+  const [mode, setMode] = useState<'home' | 'ux' | 'research'>('home');
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [mode]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,8 +138,8 @@ export function App() {
         <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center animate-pulse">
           <div className="w-4 h-4 rounded-full bg-[#FF5A36]" />
         </div>
-        <div className="text-sm font-medium text-slate-800">正在载入 Promo-Agent 解耦数据包与精确引擎...</div>
-        <div className="text-xs text-slate-400">纯文本 RLVR 基线 · 多模态 v2.5 · 零浮点 CPU 求解器</div>
+        <div className="text-sm font-medium text-slate-800">正在加载购物车案例…</div>
+        <div className="text-xs text-slate-400">准备商品、优惠规则和模型记录</div>
       </div>
     );
   }
@@ -151,6 +155,7 @@ export function App() {
     );
   }
 
+  const example = problemsMap.get('V2_EVAL200_T2_K3_01');
   return (
     <div className="min-h-screen bg-[#F8F8F6] text-slate-900 flex flex-col">
       <Header
@@ -164,7 +169,13 @@ export function App() {
       />
 
       <main className="flex-1">
-        {mode === 'ux' ? (
+        {mode === 'home' && example ? (
+          <Introduction
+            problem={example.problem}
+            onDemo={() => handleOpenInUxMode(example.problem_id)}
+            onResearch={() => setMode('research')}
+          />
+        ) : mode !== 'research' ? (
           <ExperienceMode
             problems={problems}
             featuredCases={featuredCases}
@@ -202,22 +213,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="mt-10 border-t border-slate-900/[0.07] bg-white/60">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-slate-500">
-          <div className="space-y-0.5">
-            <div className="font-medium text-slate-700">
-              Promo-Agent 智能购物决策系统 · 融合 Promo-RLVR（纯文本 94.0% 基线）与 MM-Promo-Agent v2.5（多模态完整系统 96.83%）
-            </div>
-            <div>
-              严格区分「真实历史回放」「CPU 实时精算（284/284 逐分零误差对齐）」与「模型实时推理（预留接口）」 · 数据包与前端完全解耦
-            </div>
-          </div>
-          <div className="flex items-center gap-3 shrink-0 font-mono">
-            <span>Schema v{registry.schema_version}</span>
-            <span>·</span>
-            <span>Zero-GPU Static + CPU Exact Engine</span>
-          </div>
-        </div>
+      <footer className="mt-8 px-5 py-5 text-center text-xs leading-6 text-slate-500 border-t border-slate-200">
+        Promo-Agent · 案例展示历史模型记录，修改购物车后由浏览器实时计算。
       </footer>
 
       <ModelRegistryDrawer
