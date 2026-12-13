@@ -1249,7 +1249,7 @@ def main() -> None:
         },
         {
             "id": "feat_pay_mutex",
-            "problem_id": "V2_PAY_MTX_01",
+            "problem_id": "PAY_HO_MTX_02_B",
             "modality": "screenshot",
             "badge": "支付立减 × 互斥券博弈",
             "title": "银行支付立减与店铺券互斥组冲突拆单",
