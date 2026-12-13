@@ -37,9 +37,10 @@ export const AblationTab: React.FC<AblationTabProps> = ({ metrics }) => {
           </p>
         </div>
 
-        <div className="h-[320px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={v1Board} margin={{ top: 10, right: 16, left: 0, bottom: 56 }}>
+        <div className="overflow-x-auto pb-1">
+          <div className="h-[340px] min-w-[720px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={v1Board} margin={{ top: 10, right: 20, left: 44, bottom: 68 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
               <XAxis
                 dataKey="model"
@@ -47,16 +48,17 @@ export const AblationTab: React.FC<AblationTabProps> = ({ metrics }) => {
                 angle={-24}
                 textAnchor="end"
                 interval={0}
-                height={70}
+                height={84}
               />
               <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
               <Tooltip contentStyle={{ borderRadius: '10px', fontSize: '12px' }} />
-              <Legend wrapperStyle={{ fontSize: '12px' }} />
+              <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: '12px' }} />
               <Bar dataKey="strict_joint" name="Strict Joint (方案+金额双优 %)" fill="#E54D2E" radius={[4, 4, 0, 0]} maxBarSize={22} />
               <Bar dataKey="plan_opt" name="Plan Optimal (%)" fill="#2563EB" fillOpacity={0.78} radius={[4, 4, 0, 0]} maxBarSize={22} />
               <Bar dataKey="break_single" name="拆单探索率 Break-Single (%)" fill="#059669" fillOpacity={0.65} radius={[4, 4, 0, 0]} maxBarSize={22} />
             </BarChart>
           </ResponsiveContainer>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">

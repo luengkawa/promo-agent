@@ -62,7 +62,11 @@ export const ScreenshotViewer: React.FC<ScreenshotViewerProps> = ({
               >
                 <span
                   style={{ backgroundColor: meta.color }}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium text-white rounded-br-md rounded-tl-sm shadow-xs"
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium text-white shadow-xs ${
+                    key === 'cart_panel'
+                      ? 'absolute right-0 top-0 rounded-bl-md rounded-tr-sm'
+                      : 'rounded-br-md rounded-tl-sm'
+                  }`}
                 >
                   {meta.label}
                   {highlightRepair && ' · v2.5 局部重读'}

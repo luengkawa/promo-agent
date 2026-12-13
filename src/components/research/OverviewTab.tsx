@@ -137,17 +137,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ metrics, onGoArena }) 
           </button>
         </div>
 
-        <div className="h-[340px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={prog} margin={{ top: 12, right: 16, left: 0, bottom: 52 }}>
+        <div className="overflow-x-auto pb-1">
+          <div className="h-[345px] min-w-[620px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={prog} margin={{ top: 12, right: 20, left: 32, bottom: 56 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
               <XAxis
                 dataKey="label"
                 tick={{ fontSize: 11, fill: '#4B5563' }}
-                angle={-20}
+                angle={-22}
                 textAnchor="end"
                 interval={0}
-                height={66}
+                height={80}
               />
               <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#6B7280' }} />
               <Tooltip
@@ -159,7 +160,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ metrics, onGoArena }) 
                 }}
                 formatter={(value: any, name: string) => [`${Number(value).toFixed(2)}%`, name]}
               />
-              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+              <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: '12px' }} />
               <Bar dataKey="strict_opt" name="严格最优率 (strict_opt)" radius={[6, 6, 0, 0]} maxBarSize={32}>
                 {prog.map((entry: any) => (
                   <Cell
@@ -179,6 +180,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ metrics, onGoArena }) 
               <Bar dataKey="mc_strict" name="真实建模一致率 (mc_strict)" fill="#0F172A" fillOpacity={0.22} radius={[6, 6, 0, 0]} maxBarSize={32} />
             </BarChart>
           </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
