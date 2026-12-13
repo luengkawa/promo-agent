@@ -1,0 +1,1094 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-13",
+  "system_name": "Promo-Agent",
+  "active_versions": {
+    "text": "text_9b_abon4",
+    "multimodal": "mm_v25_r3"
+  },
+  "track_status": {
+    "text": {
+      "label": "Promo-RLVR 纯文本方向",
+      "baseline_version_id": "text_9b_abon4",
+      "headline_accuracy": "94.0%",
+      "status": "baseline_locked_training_ongoing",
+      "notice": "纯文本方向当前正进行新一轮训练与优化；本系统已实现数据包与前端解耦，当前展示已验证的 9B GRPO It3 + Adaptive BoN@4 (94.0%) 基线，后续训练完成后可直接通过新增数据包切换版本，无需重构系统。"
+    },
+    "multimodal": {
+      "label": "MM-Promo-Agent 多模态方向",
+      "baseline_version_id": "mm_v25_r3",
+      "headline_accuracy": "96.83%",
+      "status": "release_v25_final",
+      "notice": "多模态方向以已完成的 MM-Promo-Agent v2.5 R3 (96.83%) 完整系统为准（混合式 Post-BoN：233 题沿用 v2.3 BoN@6 + 51 题冻结 9B 局部修复，38/38 干净转写未见错题精确救回，零退化）。"
+    }
+  },
+  "inference_modes": {
+    "historical_replay": {
+      "label": "真实历史回放",
+      "enabled": true
+    },
+    "cpu_realtime": {
+      "label": "CPU 实时精算",
+      "enabled": true
+    },
+    "live_model_inference": {
+      "label": "模型实时推理（预留接口）",
+      "enabled": false,
+      "protocol": "OpenAI-Compatible / vLLM Multi-LoRA Serving",
+      "endpoint_env": "VITE_LIVE_INFERENCE_ENDPOINT"
+    }
+  },
+  "versions": [
+    {
+      "id": "mm_v25_r3",
+      "track": "multimodal",
+      "name": "MM-Promo-Agent v2.5 R3 (完整系统)",
+      "short_name": "MM v2.5 R3",
+      "model_base": "Qwen3.5-9B (v2.3 LoRA + 冻结 9B 修复)",
+      "paradigm": "多模态截图 + Traj-KL GRPO + Adaptive BoN@6 + 冻结局部 OCR/精简 CoT 函数合成/通用 DP",
+      "eval_condition": "混合式 Post-BoN 真实新增推理（233 题沿用 v2.3 BoN@6 + 51 题可观测路由新增 L4 冻结 9B 推理；非 284 题从零重跑）",
+      "hardware": "A100 80GB (v2.3) + Colab L4 24GB (v2.5 新增 122 次调用)",
+      "status": "verified_release",
+      "is_default_active": true,
+      "pack_url": "./data-packs/versions/mm_v25_r3.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.9683,
+        "strict_cnt": 275,
+        "mc_strict": 0.9577,
+        "mc_cnt": 272,
+        "legal_rate": 0.9859,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9746,
+        "seen_strict_cnt": 192,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.954,
+        "unseen_strict_cnt": 83,
+        "unseen_mc_strict": 0.9425,
+        "mean_attempts": 2.18,
+        "mean_tokens": 4542,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.9,
+            "mc_cnt": 18,
+            "legal_rate": 0.95
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.85,
+            "strict_cnt": 17,
+            "mc_strict": 0.8,
+            "mc_cnt": 16,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.95,
+            "mc_cnt": 19,
+            "legal_rate": 0.95
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 0.9851,
+            "strict_cnt": 66,
+            "mc_strict": 0.9701,
+            "mc_cnt": 65,
+            "legal_rate": 0.9851
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.9552,
+            "strict_cnt": 64,
+            "mc_strict": 0.9552,
+            "mc_cnt": 64,
+            "legal_rate": 0.9851
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_v25_r1",
+      "track": "multimodal",
+      "name": "MM-Promo-Agent v2.5 R1 (无 CoT 消融)",
+      "short_name": "MM v2.5 R1",
+      "model_base": "Qwen3.5-9B (v2.3 LoRA + 冻结 9B R1)",
+      "paradigm": "混合 Post-BoN + 无 CoT 单行表达式修复（36 组对抗函数审计 0/23）",
+      "eval_condition": "混合式 Post-BoN 消融（51 题路由，R1 单行表达式）",
+      "hardware": "A100 80GB + Colab L4 24GB",
+      "status": "ablation",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/mm_v25_r1.json",
+      "has_traces": false,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.8873,
+        "strict_cnt": 252,
+        "mc_strict": 0.8521,
+        "mc_cnt": 242,
+        "legal_rate": 0.9859,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9695,
+        "seen_strict_cnt": 191,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.7011,
+        "unseen_strict_cnt": 61,
+        "unseen_mc_strict": 0.5977,
+        "mean_attempts": 2.18,
+        "mean_tokens": 4542,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.8,
+            "strict_cnt": 16,
+            "mc_strict": 0.6,
+            "mc_cnt": 12,
+            "legal_rate": 0.95
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.85,
+            "strict_cnt": 17,
+            "mc_strict": 0.8,
+            "mc_cnt": 16,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.95,
+            "mc_cnt": 19,
+            "legal_rate": 0.95
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 0.9701,
+            "strict_cnt": 65,
+            "mc_strict": 0.9701,
+            "mc_cnt": 65,
+            "legal_rate": 0.9851
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.6716,
+            "strict_cnt": 45,
+            "mc_strict": 0.597,
+            "mc_cnt": 40,
+            "legal_rate": 0.9851
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_v23_bon6",
+      "track": "multimodal",
+      "name": "MM-Promo-Agent v2.3 + Adaptive BoN@6",
+      "short_name": "MM v2.3 BoN@6",
+      "model_base": "Qwen3.5-9B (v2.3 Traj-KL GRPO LoRA)",
+      "paradigm": "1280² 整图 + 在线程序合成 + 零真值单调实付自适应采样 (avg_k=2.18, 省算力 63.7%)",
+      "eval_condition": "mm_eval_284 全量端到端推理（零训练接触未见规则）",
+      "hardware": "NVIDIA A100-SXM4 80GB",
+      "status": "verified_release",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/mm_v23_bon6.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.831,
+        "strict_cnt": 236,
+        "mc_strict": 0.8099,
+        "mc_cnt": 230,
+        "legal_rate": 0.9754,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9695,
+        "seen_strict_cnt": 191,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.5172,
+        "unseen_strict_cnt": 45,
+        "unseen_mc_strict": 0.4598,
+        "mean_attempts": 2.18,
+        "mean_tokens": 4542,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.7,
+            "strict_cnt": 14,
+            "mc_strict": 0.6,
+            "mc_cnt": 12,
+            "legal_rate": 0.95
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.85,
+            "strict_cnt": 17,
+            "mc_strict": 0.8,
+            "mc_cnt": 16,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.95,
+            "mc_cnt": 19,
+            "legal_rate": 0.95
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 0.9701,
+            "strict_cnt": 65,
+            "mc_strict": 0.9701,
+            "mc_cnt": 65,
+            "legal_rate": 0.9851
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.4627,
+            "strict_cnt": 31,
+            "mc_strict": 0.4179,
+            "mc_cnt": 28,
+            "legal_rate": 0.9403
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_v23_single",
+      "track": "multimodal",
+      "name": "MM-Promo-Agent v2.3 GRPO (单次贪心)",
+      "short_name": "MM v2.3 Greedy",
+      "model_base": "Qwen3.5-9B (v2.3 Traj-KL GRPO LoRA)",
+      "paradigm": "1280² 整图 + 轨迹级归一化 + 已见规则 KL 系泊 GRPO (T=0 单次)",
+      "eval_condition": "mm_eval_284 单次贪心全量端到端推理",
+      "hardware": "NVIDIA A100-SXM4 80GB",
+      "status": "verified_release",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/mm_v23_single.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.7042,
+        "strict_cnt": 200,
+        "mc_strict": 0.6901,
+        "mc_cnt": 196,
+        "legal_rate": 0.7852,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9594,
+        "seen_strict_cnt": 189,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.1264,
+        "unseen_strict_cnt": 11,
+        "unseen_mc_strict": 0.092,
+        "mean_attempts": 1.0,
+        "mean_tokens": 5093,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.1,
+            "strict_cnt": 2,
+            "mc_strict": 0.05,
+            "mc_cnt": 1,
+            "legal_rate": 0.5
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.75,
+            "strict_cnt": 15,
+            "mc_strict": 0.75,
+            "mc_cnt": 15,
+            "legal_rate": 0.9
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.95,
+            "mc_cnt": 19,
+            "legal_rate": 0.95
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 0.9701,
+            "strict_cnt": 65,
+            "mc_strict": 0.9552,
+            "mc_cnt": 64,
+            "legal_rate": 0.9701
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.1343,
+            "strict_cnt": 9,
+            "mc_strict": 0.1045,
+            "mc_cnt": 7,
+            "legal_rate": 0.3134
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_v23_sft",
+      "track": "multimodal",
+      "name": "MM-Promo-Agent v2.3 Continued SFT",
+      "short_name": "MM v2.3 SFT",
+      "model_base": "Qwen3.5-9B (v2.3 SFT LoRA)",
+      "paradigm": "1280² 整图 + 在线程序合成 SFT（RL 前基线）",
+      "eval_condition": "mm_eval_284 单次贪心全量端到端推理",
+      "hardware": "NVIDIA A100-SXM4 80GB",
+      "status": "ablation",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/mm_v23_sft.json",
+      "has_traces": false,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.6866,
+        "strict_cnt": 195,
+        "mc_strict": 0.6831,
+        "mc_cnt": 194,
+        "legal_rate": 0.7887,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9492,
+        "seen_strict_cnt": 187,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.092,
+        "unseen_strict_cnt": 8,
+        "unseen_mc_strict": 0.0805,
+        "mean_attempts": 1.0,
+        "mean_tokens": 5341,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.2,
+            "strict_cnt": 4,
+            "mc_strict": 0.15,
+            "mc_cnt": 3,
+            "legal_rate": 0.6
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.75,
+            "strict_cnt": 15,
+            "mc_strict": 0.75,
+            "mc_cnt": 15,
+            "legal_rate": 0.9
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.9,
+            "strict_cnt": 18,
+            "mc_strict": 0.9,
+            "mc_cnt": 18,
+            "legal_rate": 0.95
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 0.9552,
+            "strict_cnt": 64,
+            "mc_strict": 0.9552,
+            "mc_cnt": 64,
+            "legal_rate": 0.9552
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.0597,
+            "strict_cnt": 4,
+            "mc_strict": 0.0597,
+            "mc_cnt": 4,
+            "legal_rate": 0.3134
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_v1_grpo",
+      "track": "multimodal",
+      "name": "MM-Promo-Agent v1 Best GRPO (1024²)",
+      "short_name": "MM v1 GRPO",
+      "model_base": "Qwen3.5-9B (v1 GRPO λ=0.2 Iter 3 LoRA)",
+      "paradigm": "1024² 整图 + 反事实加权感知奖励 GRPO（首版基线，未接在线程序合成）",
+      "eval_condition": "mm_eval_284 单次贪心全量端到端推理",
+      "hardware": "NVIDIA A800 80GB PCIe",
+      "status": "archived",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/mm_v1_grpo.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.6338,
+        "strict_cnt": 180,
+        "mc_strict": 0.5704,
+        "mc_cnt": 162,
+        "legal_rate": 0.7852,
+        "seen_n": 197,
+        "seen_strict_opt": 0.7868,
+        "seen_strict_cnt": 155,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.2874,
+        "unseen_strict_cnt": 25,
+        "unseen_mc_strict": 0.0805,
+        "mean_attempts": 1.0,
+        "mean_tokens": 3929,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.4,
+            "strict_cnt": 8,
+            "mc_strict": 0.0,
+            "mc_cnt": 0,
+            "legal_rate": 0.85
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.7,
+            "strict_cnt": 14,
+            "mc_strict": 0.7,
+            "mc_cnt": 14,
+            "legal_rate": 0.7
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.2,
+            "strict_cnt": 4,
+            "mc_strict": 0.2,
+            "mc_cnt": 4,
+            "legal_rate": 0.3
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 0.75,
+            "strict_cnt": 6,
+            "mc_strict": 0.75,
+            "mc_cnt": 6,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 0.9545,
+            "strict_cnt": 63,
+            "mc_strict": 0.9545,
+            "mc_cnt": 63,
+            "legal_rate": 0.9545
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 0.7761,
+            "strict_cnt": 52,
+            "mc_strict": 0.7761,
+            "mc_cnt": 52,
+            "legal_rate": 0.8358
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.2537,
+            "strict_cnt": 17,
+            "mc_strict": 0.1045,
+            "mc_cnt": 7,
+            "legal_rate": 0.6418
+          }
+        }
+      }
+    },
+    {
+      "id": "mm_v23_e5_text",
+      "track": "text",
+      "name": "MM v2.3 单权重 E5 纯文本兼容",
+      "short_name": "MM-LoRA E5 Text",
+      "model_base": "Qwen3.5-9B (同一份 v2.3 多模态 LoRA)",
+      "paradigm": "13% 纯文本回放实现单一多模态权重兼容原版纯文本协议 (0.0% -> 75.7%)",
+      "eval_condition": "E5 Text-Old 284 纯文本协议 (max_tokens=8192, Greedy)",
+      "hardware": "NVIDIA A100-SXM4 80GB",
+      "status": "ablation",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/mm_v23_e5_text.json",
+      "has_traces": false,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.757,
+        "strict_cnt": 215,
+        "mc_strict": 0.7077,
+        "mc_cnt": 201,
+        "legal_rate": 0.8627,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9594,
+        "seen_strict_cnt": 189,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.2989,
+        "unseen_strict_cnt": 26,
+        "unseen_mc_strict": 0.1494,
+        "mean_attempts": 1.0,
+        "mean_tokens": 3673,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.65,
+            "strict_cnt": 13,
+            "mc_strict": 0.65,
+            "mc_cnt": 13,
+            "legal_rate": 0.8
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.95,
+            "mc_cnt": 19,
+            "legal_rate": 0.95
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.65,
+            "strict_cnt": 13,
+            "mc_strict": 0.6,
+            "mc_cnt": 12,
+            "legal_rate": 0.85
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 1.0,
+            "strict_cnt": 67,
+            "mc_strict": 1.0,
+            "mc_cnt": 67,
+            "legal_rate": 1.0
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.194,
+            "strict_cnt": 13,
+            "mc_strict": 0.0,
+            "mc_cnt": 0,
+            "legal_rate": 0.5373
+          }
+        }
+      }
+    },
+    {
+      "id": "text_9b_abon4",
+      "track": "text",
+      "name": "Promo-RLVR Text 9B + Adaptive BoN@4 (基线)",
+      "short_name": "Text 9B BoN@4",
+      "model_base": "Qwen3.5-9B (Text SFT v2.3 + GRPO It3 LoRA)",
+      "paradigm": "纯文本三层结构 + Python 剪枝沙盒 + v6 真实建模一致奖励 + 自适应采样 BoN@4",
+      "eval_condition": "纯文本 284 题历史验证基线（eval200 Adaptive BoN@4 + ab_heldout60 Adaptive BoN@4 + heldout24 Greedy；avg_k=1.74/1.70，省算力 56.5%）",
+      "hardware": "Single RTX 4090 / 48GB",
+      "status": "verified_baseline",
+      "is_default_active": true,
+      "pack_url": "./data-packs/versions/text_9b_abon4.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.9401,
+        "strict_cnt": 267,
+        "mc_strict": 0.9085,
+        "mc_cnt": 258,
+        "legal_rate": 0.9965,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9949,
+        "seen_strict_cnt": 196,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.8161,
+        "unseen_strict_cnt": 71,
+        "unseen_mc_strict": 0.7241,
+        "mean_attempts": 1.67,
+        "mean_tokens": 3003,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.85,
+            "strict_cnt": 17,
+            "mc_strict": 0.75,
+            "mc_cnt": 15,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 1.0,
+            "strict_cnt": 20,
+            "mc_strict": 1.0,
+            "mc_cnt": 20,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.95,
+            "strict_cnt": 19,
+            "mc_strict": 0.9,
+            "mc_cnt": 18,
+            "legal_rate": 1.0
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 1.0,
+            "strict_cnt": 67,
+            "mc_strict": 1.0,
+            "mc_cnt": 67,
+            "legal_rate": 1.0
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.806,
+            "strict_cnt": 54,
+            "mc_strict": 0.7164,
+            "mc_cnt": 48,
+            "legal_rate": 0.9851
+          }
+        }
+      }
+    },
+    {
+      "id": "text_9b_greedy",
+      "track": "text",
+      "name": "Promo-RLVR Text 9B GRPO It3 (单次贪心)",
+      "short_name": "Text 9B Greedy",
+      "model_base": "Qwen3.5-9B (Text SFT v2.3 + GRPO It3 LoRA)",
+      "paradigm": "纯文本多轮工具交互 + 4 件单价 assert + LAST_SIM 分店对账 (T=0 单次)",
+      "eval_condition": "纯文本 284 题全量单次贪心历史基线",
+      "hardware": "Single RTX 4090 / 48GB",
+      "status": "verified_baseline",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/text_9b_greedy.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.7641,
+        "strict_cnt": 217,
+        "mc_strict": 0.75,
+        "mc_cnt": 213,
+        "legal_rate": 0.912,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9645,
+        "seen_strict_cnt": 190,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.3103,
+        "unseen_strict_cnt": 27,
+        "unseen_mc_strict": 0.2644,
+        "mean_attempts": 1.0,
+        "mean_tokens": 3530,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.4,
+            "strict_cnt": 8,
+            "mc_strict": 0.25,
+            "mc_cnt": 5,
+            "legal_rate": 0.8
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 1.0,
+            "strict_cnt": 20,
+            "mc_strict": 1.0,
+            "mc_cnt": 20,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.65,
+            "strict_cnt": 13,
+            "mc_strict": 0.65,
+            "mc_cnt": 13,
+            "legal_rate": 0.9
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 1.0,
+            "strict_cnt": 67,
+            "mc_strict": 1.0,
+            "mc_cnt": 67,
+            "legal_rate": 1.0
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.2836,
+            "strict_cnt": 19,
+            "mc_strict": 0.2687,
+            "mc_cnt": 18,
+            "legal_rate": 0.7164
+          }
+        }
+      }
+    },
+    {
+      "id": "text_4b_grpo",
+      "track": "text",
+      "name": "Promo-RLVR Text 4B GRPO It3 (Run-2 贪心)",
+      "short_name": "Text 4B GRPO",
+      "model_base": "Qwen3.5-4B (Run-2 SFT v2.2 + GRPO It3 LoRA)",
+      "paradigm": "4B 小模型多轮 Python 沙盒 + 帕累托剪枝（大购物车 0% -> 100%）",
+      "eval_condition": "纯文本 284 题 Run-2 单次贪心历史对照",
+      "hardware": "Single RTX 4090D 24GB",
+      "status": "archived",
+      "is_default_active": false,
+      "pack_url": "./data-packs/versions/text_4b_grpo.json",
+      "has_traces": true,
+      "summary": {
+        "n": 284,
+        "strict_opt": 0.7782,
+        "strict_cnt": 221,
+        "mc_strict": 0.7007,
+        "mc_cnt": 199,
+        "legal_rate": 0.9155,
+        "seen_n": 197,
+        "seen_strict_opt": 0.9797,
+        "seen_strict_cnt": 193,
+        "unseen_n": 87,
+        "unseen_strict_opt": 0.3218,
+        "unseen_strict_cnt": 28,
+        "unseen_mc_strict": 0.3218,
+        "mean_attempts": 1.0,
+        "mean_tokens": 3671,
+        "by_split": {
+          "HELDOUT_A_UNSEEN": {
+            "n": 20,
+            "strict_opt": 0.35,
+            "strict_cnt": 7,
+            "mc_strict": 0.35,
+            "mc_cnt": 7,
+            "legal_rate": 0.75
+          },
+          "HELDOUT_B_LARGE": {
+            "n": 20,
+            "strict_opt": 1.0,
+            "strict_cnt": 20,
+            "mc_strict": 1.0,
+            "mc_cnt": 20,
+            "legal_rate": 1.0
+          },
+          "HELDOUT_B_OPT": {
+            "n": 20,
+            "strict_opt": 0.8,
+            "strict_cnt": 16,
+            "mc_strict": 0.8,
+            "mc_cnt": 16,
+            "legal_rate": 0.9
+          },
+          "PAY_MTX": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_ORD": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "PAY_THR": {
+            "n": 8,
+            "strict_opt": 1.0,
+            "strict_cnt": 8,
+            "mc_strict": 1.0,
+            "mc_cnt": 8,
+            "legal_rate": 1.0
+          },
+          "T0": {
+            "n": 66,
+            "strict_opt": 1.0,
+            "strict_cnt": 66,
+            "mc_strict": 1.0,
+            "mc_cnt": 66,
+            "legal_rate": 1.0
+          },
+          "T1": {
+            "n": 67,
+            "strict_opt": 1.0,
+            "strict_cnt": 67,
+            "mc_strict": 1.0,
+            "mc_cnt": 67,
+            "legal_rate": 1.0
+          },
+          "T2": {
+            "n": 67,
+            "strict_opt": 0.3134,
+            "strict_cnt": 21,
+            "mc_strict": 0.3134,
+            "mc_cnt": 21,
+            "legal_rate": 0.7463
+          }
+        },
+        "mc_note": "经 Phase 0 离线穿透轨迹重扫审计确认（T2 真实一致 6/67，A_UNSEEN 1/20）"
+      }
+    }
+  ]
+}
