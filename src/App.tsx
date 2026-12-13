@@ -161,8 +161,6 @@ export function App() {
       <Header
         mode={mode}
         onModeChange={setMode}
-        activeTextVersion={activeTextVersion}
-        activeMmVersion={activeMmVersion}
         liveConfig={liveConfig}
         onOpenRegistry={() => setRegistryOpen(true)}
         onOpenLiveConfig={() => setLiveOpen(true)}
@@ -171,6 +169,7 @@ export function App() {
       <main className="flex-1">
         {mode === 'home' && example ? (
           <Introduction
+            metrics={metrics}
             problem={example.problem}
             onDemo={() => handleOpenInUxMode(example.problem_id)}
             onResearch={() => setMode('research')}

@@ -196,7 +196,7 @@ export const VisualAttributionTab: React.FC<VisualAttributionTabProps> = ({
             <div>
               <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                 <FlipHorizontal className="w-4 h-4 text-emerald-600" />
-                <span>40 组单字段视觉反事实翻转对（防真值旁路泄露铁证）</span>
+                <span>v2.3 · 40 组单字段变化测试</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 v2.3 实测：<strong>转写翻转率 100.0% (40/40)</strong> · <strong>双题皆优联合一致率 60.0% (24/40)</strong> ·{' '}
@@ -273,7 +273,7 @@ export const VisualAttributionTab: React.FC<VisualAttributionTabProps> = ({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-semibold text-slate-900">
-                Visual OOD-120：保留反排版式 theme_c + 三类画质退化实测
+                v1 与 v2.3 · 120 道截图干扰测试（版式变化与画质退化）
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 v2.3 总体提升至 <strong>65.83%</strong>（已见规则高达 <strong>83.70%</strong>）；最强干扰「顶部伪造广告条」子集从 v1 41.9% 跃升至 <strong>51.61% (+9.7 pp)</strong>

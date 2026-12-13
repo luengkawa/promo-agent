@@ -1,3 +1,4 @@
+import { LatestResults, type ResultsData } from './LatestResults';
 import { useMemo, useState } from 'react';
 import { ArrowRight, ShoppingBag, Tags, Ticket, ScanText, Calculator } from 'lucide-react';
 import { solveExactV2 } from '../engine/exactSolver';
@@ -5,6 +6,7 @@ import type { ProblemV2 } from '../types/promo';
 
 interface Props {
   problem: ProblemV2;
+  metrics: ResultsData;
   onDemo: () => void;
   onResearch: () => void;
 }
@@ -12,9 +14,10 @@ interface Props {
 const yuan = (cents: number) => (cents / 100).toLocaleString('zh-CN');
 const tabs = ['为什么省钱', '怎么下单', 'AI 做了什么'];
 
-export function Introduction({ problem, onDemo, onResearch }: Props) {
+export function Introduction({ metrics, problem, onDemo, onResearch }: Props) {
   const [tab, setTab] = useState(tabs[0]);
   const result = useMemo(() => solveExactV2(problem), [problem]);
+  const latest = metrics.version_summaries.mm_v25_r3;
   const orders = result.optimal_eval.checkouts;
   const extraCross = orders.reduce((sum, order) => sum + order.cross_discount_cents, 0)
     - result.single_eval.checkouts[0].cross_discount_cents;
@@ -28,7 +31,7 @@ export function Introduction({ problem, onDemo, onResearch }: Props) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-8">
-      <section className="grid lg:grid-cols-[0.95fr_1.05fr] items-center gap-6 lg:gap-12 py-7 sm:py-12 lg:py-20">
+      <section className="grid lg:grid-cols-[0.95fr_1.05fr] items-center gap-6 lg:gap-12 py-7 sm:py-9 lg:py-10">
         <div>
           <p className="flex gap-2 items-center text-sm text-slate-600">
             <ShoppingBag size={17}/> 购物车截图回放 · {problem.items.length} 种商品 · {problem.stores.length} 家店
@@ -43,7 +46,7 @@ export function Introduction({ problem, onDemo, onResearch }: Props) {
             <button onClick={onDemo} className="cursor-pointer rounded-xl px-4 py-3 bg-slate-900 hover:bg-slate-700 text-white text-sm flex items-center gap-2">
               查看原图和账单 <ArrowRight size={16}/>
             </button>
-            <button onClick={onResearch} className="text-sm text-slate-700 cursor-pointer hover:underline underline-offset-4">查看训练与评测</button>
+            <button onClick={onResearch} className="text-sm text-slate-700 cursor-pointer hover:underline underline-offset-4">v2.5 R3 · 总体通过率 {(100 * latest.strict_cnt / latest.n).toFixed(2)}% →</button>
           </div>
         </div>
         <div className="card-elevated rounded-2xl p-4 sm:p-7">
@@ -81,19 +84,8 @@ export function Introduction({ problem, onDemo, onResearch }: Props) {
           </div>
         </div>
       </section>
-      <section className="border-t border-slate-200 py-7">
-        <h2 className="font-semibold text-lg">换一辆购物车，AI 还能算对吗？</h2>
-        <p className="text-sm leading-6 text-slate-600 mt-2">多模态系统 v2.5 在 284 道题中答对 275 道。其中 233 道沿用上一版结果，51 道重新识别局部截图并计算。</p>
-        <div className="flex gap-x-14 gap-y-4 flex-wrap my-5">
-          {[[275, 284, '全部题目'], [192, 197, '训练中见过的规则'], [83, 87, '训练中未见的规则']].map(([count, total, label]) => (
-            <div key={label} className="text-sm text-slate-600">
-              {label}
-              <div className="mt-1"><strong className="text-2xl text-slate-900">{(+count / +total * 100).toFixed(2)}%</strong>　{count}/{total}</div>
-            </div>
-          ))}
-        </div>
-        <button onClick={onResearch} className="cursor-pointer text-sm text-orange-800 hover:underline">查看模型训练过程和评测方法 →</button>
-      </section>
+      <LatestResults metrics={metrics} />
+      <button onClick={onResearch} className="my-5 cursor-pointer text-sm text-orange-800 hover:underline">查看评测详情与实验对比 →</button>
     </div>
   );
 }

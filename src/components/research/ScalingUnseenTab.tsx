@@ -120,7 +120,7 @@ export const ScalingUnseenTab: React.FC<ScalingUnseenTabProps> = ({ metrics }) =
                   <td className="py-2.5 px-2 text-right font-mono">{row.mc_strict != null ? `${row.mc_strict.toFixed(2)}%` : '—'}</td>
                   <td className="py-2.5 px-2 text-right font-mono text-[#E54D2E]">{row.unseen != null ? `${row.unseen.toFixed(2)}%` : '—'}</td>
                   <td className="py-2.5 px-2 text-right font-mono">
-                    {row.buy_n_free_1 != null ? `${row.buy_n_free_1.toFixed(1)}% / ${row.nth_fixed.toFixed(1)}%` : '—'}
+                    {row.buy_n_free_1 != null ? `${row.buy_n_free_1.toFixed(2)}% / ${row.nth_fixed.toFixed(2)}%` : '—'}
                   </td>
                   <td className="py-2.5 px-2 font-mono text-emerald-700">{row.rescued_regressed}</td>
                   <td className="py-2.5 pl-2 font-mono">{row.func_36_audit}</td>
